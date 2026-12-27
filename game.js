@@ -47,42 +47,52 @@ function render() {
   document.querySelector('.timer').classList.toggle('low', left < 10);
   document.querySelectorAll('.item').forEach(el => {
     const id = el.dataset.id, s = G.state[id], p = price(id);
-    el.querySelector('.p').innerHTML = s.out ? 'Ubos na' : (s.srp ? `<s>₱${s.srp}</s>` : '') + '₱' + p;
+    const html = s.out ? 'Ubos na' : (s.srp ? `<s>₱${s.srp}</s>` : '') + '₱' + p;
+    const pe = el.querySelector('.p');
+    // only touch the DOM when text changed, so a finger-down node is never replaced mid-tap
+    if (pe._h !== html) { pe._h = html; pe.innerHTML = html; }
     const n = G.cart.filter(c => c.id === id).length;
     el.classList.toggle('has', n > 0);
     el.classList.toggle('out', s.out);
-    el.querySelector('.q').textContent = '×' + n;
+    const qe = el.querySelector('.q'), qt = '×' + n;
+    if (qe.textContent !== qt) qe.textContent = qt;
   });
 }
 
-let tickerTimer;
-function say(msg, tip) {
+// kind: 'event' (price news, never replaced while visible), 'tip', 'info'
+const EVENT_MS = 4000;
+let tickerTimer, cur = { kind: '', at: 0 };
+function say(msg, kind = 'info') {
+  const now = performance.now();
+  if (kind !== 'event' && cur.kind === 'event' && now - cur.at < EVENT_MS) return false;
   const t = $('#ticker');
   t.textContent = msg;
-  t.className = 'ticker on' + (tip ? ' tip' : '');
+  t.className = 'ticker on' + (kind === 'tip' ? ' tip' : '');
+  cur = { kind, at: now };
   clearTimeout(tickerTimer);
-  tickerTimer = setTimeout(() => t.classList.remove('on'), 3800);
+  tickerTimer = setTimeout(() => t.classList.remove('on'), kind === 'event' ? EVENT_MS : 3800);
+  return true;
 }
 
 function event() {
   if (!G.hamDone && G.t > 10 && Math.random() < .5) {
-    G.hamDone = true; G.state.ham.shrunk = true; say(HAM_LINE); return;
+    G.hamDone = true; G.state.ham.shrunk = true; say(HAM_LINE, 'event'); return;
   }
   if (!G.soldDone && G.t > 18 && Math.random() < .5) {
-    G.soldDone = true; G.state.luncheon.out = true; say(SOLD_LINE); return;
+    G.soldDone = true; G.state.luncheon.out = true; say(SOLD_LINE, 'event'); return;
   }
   const i = pick(ITEMS.filter(x => !G.state[x.id].out));
   const s = G.state[i.id], old = price(i.id);
   s.spike *= 1.15;
   const now = price(i.id);
   s.srp = old;
-  say(pick(SRP_LINES)(i.name, old, now));
+  say(pick(SRP_LINES)(i.name, old, now), 'event');
 }
 
 function tick() {
   G.t += 0.1;
   if (G.t >= G.nextEv) { event(); G.nextEv = G.t + rand(5, 7); }
-  if (G.t >= G.nextTip) { say(pick(TIPS), true); G.nextTip = G.t + rand(11, 14); }
+  if (G.t >= G.nextTip) { G.nextTip = G.t + (say(pick(TIPS), 'tip') ? rand(11, 14) : 1.5); }
   render();
   if (G.t >= ROUND) finish();
 }
