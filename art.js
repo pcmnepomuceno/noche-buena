@@ -12,6 +12,8 @@ const ITEM_ART = {
   fruit: S('<rect x="10" y="12" width="28" height="28" rx="5" fill="#cfd2d8"/><rect x="10" y="12" width="28" height="6" rx="3" fill="#a9acb5"/><circle cx="19" cy="28" r="4" fill="#d6455a"/><rect x="25" y="25" width="7" height="6" rx="1.5" fill="#f1c84b"/><rect x="18" y="33" width="7" height="4" rx="1.5" fill="#f3a65a"/>'),
   soft: S('<path d="M20 6h8v7c4 3 6 6 6 11v16a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V24c0-5 2-8 6-11z" fill="#5a3a2a"/><rect x="19" y="4" width="10" height="4" rx="1.5" fill="#c4423a"/><rect x="15" y="25" width="18" height="9" rx="2" fill="#e9dcc2"/>'),
   oil: S('<path d="M19 6h10v6c5 3 8 7 8 13v14a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V25c0-6 3-10 8-13z" fill="#d9a53a"/><rect x="21" y="3" width="6" height="5" rx="1.5" fill="#6f7a3a"/><rect x="15" y="25" width="18" height="9" rx="2" fill="#f4e7b8"/>'),
+  manok: S('<ellipse cx="24" cy="30" rx="17" ry="11" fill="#c9833f"/><ellipse cx="22" cy="27" rx="11" ry="6" fill="#e0a355"/><path d="M38 24c5-3 7-8 5-12" stroke="#c9833f" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="4" y="38" width="40" height="3" rx="1.5" fill="#8a6a46"/><circle cx="43" cy="11" r="3" fill="#efe6d8"/>'),
+  lechon: S('<ellipse cx="24" cy="32" rx="19" ry="10" fill="#b5602c"/><ellipse cx="24" cy="29" rx="15" ry="6" fill="#d98a42"/><circle cx="39" cy="24" r="8" fill="#c9733a"/><path d="M36 17l-3-5 6 2zM42 18l4-4 1 6z" fill="#a24f22"/><circle cx="41" cy="22" r="1.5" fill="#2a1a10"/><ellipse cx="45" cy="27" rx="3" ry="2.5" fill="#e8a79a"/><circle cx="46" cy="29" r="3" fill="#c4423a"/><rect x="3" y="39" width="42" height="4" rx="2" fill="#efe6d8"/>'),
   sibuyas: S('<path d="M16 12c-8 6-9 22 2 25 9 2 14-6 10-15-2-5-6-8-12-10z" fill="#a24c7a"/><path d="M16 12c2-4 3-6 6-8" stroke="#6b8e4e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 22c-5 3-7 12-1 17 5 3 10-2 9-8-1-4-4-8-8-9z" fill="#efe6d8"/><path d="M36 22c0-3 1-5 2-7" stroke="#cdbb97" stroke-width="2" fill="none"/>'),
 };
 
@@ -45,8 +47,10 @@ function parolSVG(c1 = '#e0b45a', c2 = '#c4423a') {
 }
 
 const SKIN = '#e0b48c';
+const BUWAYA = '#6f9a62';
 const CHAR_ART = {
   night: S(`<circle cx="52" cy="14" r="7" fill="#e8dcae"/><circle cx="55" cy="12" r="6" fill="#14121f"/><rect x="18" y="34" width="28" height="26" rx="10" fill="#2f4a78"/><rect x="29" y="36" width="6" height="12" rx="1" fill="#efe6d8"/><circle cx="32" cy="22" r="11" fill="${SKIN}"/><path d="M20 22a12 12 0 0 1 24 0" stroke="#9aa3b5" stroke-width="3" fill="none"/><rect x="17" y="21" width="5" height="8" rx="2" fill="#9aa3b5"/>`, '0 0 64 64'),
   parent: S(`<rect x="12" y="32" width="26" height="28" rx="10" fill="#7a2c3b"/><circle cx="25" cy="20" r="11" fill="${SKIN}"/><path d="M14 18c2-9 20-9 22 0-6-4-16-4-22 0z" fill="#2a2020"/><rect x="42" y="44" width="14" height="16" rx="6" fill="#c9a24a"/><circle cx="49" cy="38" r="7" fill="${SKIN}"/>`, '0 0 64 64'),
+  buwaya: S(`<rect x="10" y="38" width="30" height="22" rx="9" fill="#2a2a3c"/><path d="M22 38l5 9 5-9z" fill="#efe6d8"/><circle cx="26" cy="26" r="12" fill="${BUWAYA}"/><path d="M30 24h30v10H30z" fill="${BUWAYA}"/><path d="M30 34h30l-3 4-4-3-4 3-4-3-4 3-4-3-3 3z" fill="#efe6d8"/><circle cx="26" cy="17" r="5" fill="${BUWAYA}"/><circle cx="26" cy="17" r="2.2" fill="#fff3c9"/><circle cx="26.6" cy="17" r="1" fill="#14121f"/><circle cx="52" cy="26" r="1.5" fill="#3d5a36"/><path d="M14 42h4v6h-4z" fill="#e0b45a"/>`, '0 0 64 64'),
   alone: S(`<rect x="38" y="8" width="20" height="26" rx="2" fill="#1c2540"/><circle cx="48" cy="18" r="5" fill="#e8dcae"/><path d="M48 8v26M38 21h20" stroke="#6a5a48" stroke-width="2"/><rect x="12" y="34" width="26" height="26" rx="10" fill="#5b6b5c"/><circle cx="25" cy="22" r="11" fill="${SKIN}"/><path d="M14 20c2-10 20-10 22 0-6-5-16-5-22 0z" fill="#3a2a2a"/>`, '0 0 64 64'),
 };

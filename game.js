@@ -4,6 +4,7 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 let char = null, G = null;
+const peso = n => '₱' + Math.round(n).toLocaleString('en-US');
 
 /* ---------- title + pick ---------- */
 $('#parol').innerHTML = parolSVG();
@@ -24,7 +25,7 @@ $('#go').onclick = startShop;
 function priceOf(it) { return Math.round(it.base * (1 + 0.012 * G.t) * it.spike); }
 
 function startShop() {
-  G = { t: 0, left: BUDGET, cart: [], over: false, nextEv: rand(4, 6), nextTip: 8,
+  G = { t: 0, budget: char.budget, left: char.budget, cart: [], over: false, nextEv: rand(4, 6), nextTip: 8,
         hamDone: false, soldDone: false, state: {} };
   ITEMS.forEach(i => G.state[i.id] = { spike: 1, srp: 0, shrunk: false, out: false });
   $('#grid').innerHTML = ITEMS.map(i =>
@@ -40,20 +41,22 @@ function it(id) { const base = ITEMS.find(i => i.id === id); return { ...base, .
 function price(id) { return priceOf(it(id)); }
 
 function render() {
-  $('#budget').textContent = '₱' + G.left;
+  $('#budget').textContent = peso(G.left);
   const left = Math.max(0, ROUND - G.t);
   $('#tleft').textContent = Math.ceil(left) + 's';
   $('#tbar').style.width = (left / ROUND * 100) + '%';
   document.querySelector('.timer').classList.toggle('low', left < 10);
   document.querySelectorAll('.item').forEach(el => {
     const id = el.dataset.id, s = G.state[id], p = price(id);
-    const html = s.out ? 'Ubos na' : (s.srp ? `<s>₱${s.srp}</s>` : '') + '₱' + p;
+    const dream = p > G.budget;
+    const html = dream ? DREAM_LINE : s.out ? 'Ubos na' : (s.srp ? `<s>${peso(s.srp)}</s>` : '') + peso(p);
     const pe = el.querySelector('.p');
     // only touch the DOM when text changed, so a finger-down node is never replaced mid-tap
     if (pe._h !== html) { pe._h = html; pe.innerHTML = html; }
     const n = G.cart.filter(c => c.id === id).length;
     el.classList.toggle('has', n > 0);
     el.classList.toggle('out', s.out);
+    el.classList.toggle('dream', dream);
     const qe = el.querySelector('.q'), qt = '×' + n;
     if (qe.textContent !== qt) qe.textContent = qt;
   });
@@ -81,7 +84,7 @@ function event() {
   if (!G.soldDone && G.t > 18 && Math.random() < .5) {
     G.soldDone = true; G.state.luncheon.out = true; say(SOLD_LINE, 'event'); return;
   }
-  const i = pick(ITEMS.filter(x => !G.state[x.id].out));
+  const i = pick(ITEMS.filter(x => !G.state[x.id].out && price(x.id) <= G.budget));
   const s = G.state[i.id], old = price(i.id);
   s.spike *= 1.15;
   const now = price(i.id);
@@ -100,7 +103,7 @@ function tick() {
 $('#grid').onclick = e => {
   const el = e.target.closest('.item'); if (!el || G.over) return;
   const id = el.dataset.id, s = G.state[id], p = price(id), base = ITEMS.find(i => i.id === id);
-  if (s.out) return;
+  if (s.out || p > G.budget) return;
   if (p > G.left) {
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
     say(BROKE_LINE); return;
@@ -158,10 +161,13 @@ let raf;
 function finish() {
   if (G.over) return;
   G.over = true; clearInterval(G.iv);
-  const r = G.result = scoreTable(G.cart, G.left);
+  const spent = G.budget - G.left;
+  const r = G.result = char.id === 'buwaya'
+    ? { special: true, total: 0, items: 0, bonus: 0, sukli: 0, title: 'Buwaya ng Noche Buena' }
+    : scoreTable(G.cart, G.left);
   G.entries = tableEntries(G.cart);
   $('#rtitle').textContent = r.title;
-  const lines = [`Handa: +${r.items}`];
+  const lines = r.special ? ['Walang iskor. Walang kalaban.'] : [`Handa: +${r.items}`];
   if (r.bonus) lines.push(`Balanseng lamesa: +${r.bonus}`);
   if (r.sukli) lines.push(`Sukli: +${r.sukli}`);
   $('#rlist').innerHTML = lines.map(l => `<li>${l}</li>`).join('');
@@ -171,12 +177,15 @@ function finish() {
   loadItemImages().then(() => makeCard(r)); // ready before the user ever taps share
 }
 
+const scoreLine = (r, k = 1) => r.special ? `${peso(G.budget - G.left)} ang nagastos`
+  : `${Math.round(r.total * k)} puntos · sukli ${peso(G.left)}`;
+
 function reveal(r) {
   const cv = $('#table'), ctx = cv.getContext('2d'), n = G.entries.length;
   const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const pop = quick ? 1 : 350, popEnd = n * pop + 300, t0 = performance.now();
   cancelAnimationFrame(raf);
-  const label = k => `${Math.round(r.total * k)} puntos · sukli ₱${G.left}`;
+  const label = k => scoreLine(r, k);
   (function frame(now) {
     const el = now - t0;
     drawTable(ctx, cv.width, cv.height, G.entries, quick ? n : el / pop);
@@ -203,7 +212,7 @@ function makeCard(r) {
   while (c.measureText(r.title).width > 960) c.font = `bold ${fs -= 4}px system-ui, sans-serif`;
   c.fillStyle = '#e0b45a'; c.fillText(r.title, W / 2, 350);
   c.fillStyle = '#efe6d8'; c.font = '46px system-ui, sans-serif';
-  c.fillText(`${r.total} puntos · sukli ₱${G.left}`, W / 2, 420);
+  c.fillText(scoreLine(r), W / 2, 420);
   c.drawImage(artImg('c_' + char.id), W / 2 - 50, 440, 100, 100);
   c.fillStyle = '#9a8f9e'; c.font = '30px system-ui, sans-serif';
   c.fillText(char.name, W / 2, 575);
@@ -220,7 +229,8 @@ function makeCard(r) {
 
 $('#next').onclick = () => show('share'); // step 4 inserts the ending here
 
-const shareText = () => `${G.result.title}! ${G.result.total} puntos sa ₱500 Noche Buena. Kaya mo ba?`;
+const shareText = () => G.result.special ? 'Buwaya ng Noche Buena! Ang daming handa, ang daming bakanteng upuan.'
+  : `${G.result.title}! ${G.result.total} puntos sa ₱500 Noche Buena. Kaya mo ba?`;
 const link = () => location.href.split('#')[0];
 function note(m) { $('#msg').textContent = m; }
 

@@ -1,5 +1,4 @@
 // All prices are made-up game prices.
-const BUDGET = 500;
 const ROUND = 45;
 
 const ITEMS = [
@@ -13,15 +12,19 @@ const ITEMS = [
   { id: 'soft',      name: 'Softdrinks',      base: 85,  pts: 12, cat: 'drink' },
   { id: 'oil',       name: 'Mantika',         base: 60,  pts: 3,  cat: 'sahog' },
   { id: 'sibuyas',   name: 'Sibuyas at bawang', base: 35, pts: 4, cat: 'sahog' },
+  { id: 'manok',     name: 'Lechon manok',    base: 350, pts: 30, cat: 'ulam' },
+  { id: 'lechon',    name: 'Lechon',          base: 8000, pts: 60, cat: 'ulam' },
 ];
 
 const CHARS = [
-  { id: 'night', name: 'Night-shift worker', blurb: 'Uwi galing duty, 5 AM na.',
+  { id: 'night', budget: 500, name: 'Night-shift worker', blurb: 'Uwi galing duty, 5 AM na.',
     open: 'Kakauwi lang mula night shift. Pagod, pero may ₱500 at may Noche Buena pang dapat ihanda.' },
-  { id: 'parent', name: 'Magulang', blurb: 'May batang gising pa.',
+  { id: 'parent', budget: 500, name: 'Magulang', blurb: 'May batang gising pa.',
     open: 'Gising pa ang bata at hinihintay ang handa. ₱500 lang ang laman ng bulsa. Kaya ’yan.' },
-  { id: 'alone', name: 'Mag-isa ngayong taon', blurb: 'Tahimik ang bahay.',
+  { id: 'alone', budget: 500, name: 'Mag-isa ngayong taon', blurb: 'Tahimik ang bahay.',
     open: 'Tahimik ang bahay ngayong taon. Pero Noche Buena pa rin, kaya mamimili ka pa rin.' },
+  { id: 'buwaya', budget: 50000, name: 'Buwaya', blurb: 'Sobra-sobra ang “budget”.',
+    open: 'Ang dami mong “budget” ngayong taon. ₱50,000, walang tanong-tanong. Kunin mo na lahat.' },
 ];
 
 const SRP_LINES = [
@@ -31,6 +34,7 @@ const SRP_LINES = [
 ];
 const HAM_LINE = 'Parehong presyo, mas maliit na ham. Pa-diet daw.';
 const SOLD_LINE = 'Luncheon meat: ubos na po, kanina pa.';
+const DREAM_LINE = 'Sa panaginip na lang';
 const BROKE_LINE = 'Kulang ang pera. Kaya pa ba ’yung mas mura?';
 const TIPS = [
   'Opisyal na Budget Tip: Mas mura ang pandesal kapag mas maaga kang gising.',

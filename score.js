@@ -12,7 +12,7 @@ function scoreTable(cart, left) {
   items = Math.round(items);
   const balanced = cats.has('filling') && cats.has('sweet') && cats.has('drink');
   const bonus = (balanced ? 40 : 0) + (balanced && cats.has('ulam') ? 15 : 0);
-  const sukli = Math.min(10, Math.floor(left / 40));
+  const sukli = balanced ? Math.min(10, Math.floor(left / 40)) : 0; // no reward for just not shopping
   const total = items + bonus + sukli;
   return { items, balanced, bonus, sukli, total, title: titleFor(seen, total, balanced) };
 }

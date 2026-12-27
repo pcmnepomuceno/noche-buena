@@ -15,5 +15,11 @@ assert(good.total > pan.total * 5);
 assert.strictEqual(good.title, 'Diskarte Master');
 
 assert.strictEqual(scoreTable([], 500).title, 'Hangin Lang Muna');
-assert.strictEqual(scoreTable([], 500).sukli, 10, 'sukli capped at 10');
+assert.strictEqual(scoreTable([], 500).sukli, 0, 'no sukli for unbalanced table');
+const one = scoreTable(u('pandesal', 6, 'filling'), 460);
+assert(one.total < pan.total + 1 && one.total <= 6, 'one pandesal must not get sukli');
+const bal = scoreTable([...u('pandesal', 6, 'filling'), ...u('fruit', 14, 'sweet'), ...u('soft', 12, 'drink')], 305);
+assert.strictEqual(bal.sukli, 7);
+const manok = scoreTable([...u('manok', 30, 'ulam'), ...u('fruit', 14, 'sweet'), ...u('pandesal', 6, 'filling')], 40);
+assert(manok.total < good.total * 0.6, 'lechon manok must not win, got ' + manok.total);
 console.log('score tests ok');
