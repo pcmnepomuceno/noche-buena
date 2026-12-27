@@ -1,0 +1,52 @@
+// All art is code. ONE svg per item: used in the shop grid (inline),
+// and rasterised once (itemImg) for the table reveal and share card canvas.
+const S = (body, vb = '0 0 48 48') => `<svg viewBox="${vb}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">${body}</svg>`;
+
+const ITEM_ART = {
+  pandesal: S('<ellipse cx="17" cy="29" rx="12" ry="9" fill="#c98a4b"/><ellipse cx="32" cy="27" rx="12" ry="9" fill="#d99a58"/><path d="M26 20c-2 4-2 10 0 15" stroke="#9a6430" stroke-width="2" fill="none"/>'),
+  tasty: S('<rect x="6" y="14" width="36" height="24" rx="9" fill="#d9a35f"/><rect x="9" y="17" width="30" height="18" rx="6" fill="#f1d9a6"/><path d="M18 17v18M30 17v18" stroke="#d9a35f" stroke-width="1.5"/>'),
+  spaghetti: S('<ellipse cx="24" cy="30" rx="19" ry="9" fill="#e8e2d6"/><ellipse cx="24" cy="26" rx="14" ry="8" fill="#e9c35a"/><path d="M14 25c4-5 8 3 12-2s6 2 9-2" stroke="#d1a63a" stroke-width="2" fill="none"/><ellipse cx="24" cy="21" rx="9" ry="5" fill="#b8382c"/><circle cx="21" cy="20" r="2" fill="#7e2219"/><circle cx="28" cy="22" r="2" fill="#7e2219"/>'),
+  ham: S('<ellipse cx="22" cy="26" rx="16" ry="13" fill="#d9776f"/><ellipse cx="22" cy="26" rx="12" ry="9" fill="#ee9b92"/><rect x="34" y="12" width="5" height="12" rx="2" fill="#efe6d8" transform="rotate(30 36 18)"/><circle cx="41" cy="9" r="4" fill="#efe6d8"/><path d="M14 22c3 2 6 2 9 0" stroke="#d9776f" stroke-width="1.5" fill="none"/>'),
+  keso: S('<path d="M5 34L30 12l13 8v14z" fill="#e6b93a"/><path d="M5 34h38v4H5z" fill="#c99a25"/><circle cx="26" cy="27" r="3" fill="#c99a25"/><circle cx="35" cy="30" r="2" fill="#c99a25"/><circle cx="17" cy="31" r="2" fill="#c99a25"/>'),
+  luncheon: S('<rect x="5" y="16" width="38" height="22" rx="4" fill="#b0705f"/><rect x="5" y="12" width="38" height="8" rx="3" fill="#aeb0b8"/><rect x="13" y="24" width="22" height="8" rx="2" fill="#e8a79a"/><circle cx="24" cy="28" r="2" fill="#c97d6f"/>'),
+  fruit: S('<rect x="10" y="12" width="28" height="28" rx="5" fill="#cfd2d8"/><rect x="10" y="12" width="28" height="6" rx="3" fill="#a9acb5"/><circle cx="19" cy="28" r="4" fill="#d6455a"/><rect x="25" y="25" width="7" height="6" rx="1.5" fill="#f1c84b"/><rect x="18" y="33" width="7" height="4" rx="1.5" fill="#f3a65a"/>'),
+  soft: S('<path d="M20 6h8v7c4 3 6 6 6 11v16a3 3 0 0 1-3 3H17a3 3 0 0 1-3-3V24c0-5 2-8 6-11z" fill="#5a3a2a"/><rect x="19" y="4" width="10" height="4" rx="1.5" fill="#c4423a"/><rect x="15" y="25" width="18" height="9" rx="2" fill="#e9dcc2"/>'),
+  oil: S('<path d="M19 6h10v6c5 3 8 7 8 13v14a3 3 0 0 1-3 3H14a3 3 0 0 1-3-3V25c0-6 3-10 8-13z" fill="#d9a53a"/><rect x="21" y="3" width="6" height="5" rx="1.5" fill="#6f7a3a"/><rect x="15" y="25" width="18" height="9" rx="2" fill="#f4e7b8"/>'),
+  sibuyas: S('<path d="M16 12c-8 6-9 22 2 25 9 2 14-6 10-15-2-5-6-8-12-10z" fill="#a24c7a"/><path d="M16 12c2-4 3-6 6-8" stroke="#6b8e4e" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M36 22c-5 3-7 12-1 17 5 3 10-2 9-8-1-4-4-8-8-9z" fill="#efe6d8"/><path d="M36 22c0-3 1-5 2-7" stroke="#cdbb97" stroke-width="2" fill="none"/>'),
+};
+
+const imgCache = {};
+// rasterise an item's svg once; canvas code calls itemImg(id) after loadItemImages()
+function itemImg(id) {
+  if (!imgCache[id]) {
+    const im = new Image();
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ITEM_ART[id].replace('<svg ', '<svg width="96" height="96" '));
+    imgCache[id] = im;
+  }
+  return imgCache[id];
+}
+function loadItemImages() {
+  return Promise.all(Object.keys(ITEM_ART).map(id => {
+    const im = itemImg(id);
+    return im.decode ? im.decode().catch(() => {}) : Promise.resolve();
+  }));
+}
+
+function starPts(cx, cy, R, r, n) {
+  let p = '';
+  for (let i = 0; i < n * 2; i++) {
+    const a = Math.PI * i / n - Math.PI / 2, d = i % 2 ? r : R;
+    p += (cx + Math.cos(a) * d).toFixed(1) + ',' + (cy + Math.sin(a) * d).toFixed(1) + ' ';
+  }
+  return p;
+}
+function parolSVG(c1 = '#e0b45a', c2 = '#c4423a') {
+  return S(`<polygon points="${starPts(50, 50, 44, 22, 8)}" fill="${c1}"/><polygon points="${starPts(50, 50, 30, 15, 8)}" fill="${c2}" opacity=".85"/><circle cx="50" cy="50" r="7" fill="#fff3c9"/><path d="M50 94l-5 18M50 94v22M50 94l5 18" stroke="${c1}" stroke-width="3" stroke-linecap="round"/>`, '0 0 100 118');
+}
+
+const SKIN = '#e0b48c';
+const CHAR_ART = {
+  night: S(`<circle cx="52" cy="14" r="7" fill="#e8dcae"/><circle cx="55" cy="12" r="6" fill="#14121f"/><rect x="18" y="34" width="28" height="26" rx="10" fill="#2f4a78"/><rect x="29" y="36" width="6" height="12" rx="1" fill="#efe6d8"/><circle cx="32" cy="22" r="11" fill="${SKIN}"/><path d="M20 22a12 12 0 0 1 24 0" stroke="#9aa3b5" stroke-width="3" fill="none"/><rect x="17" y="21" width="5" height="8" rx="2" fill="#9aa3b5"/>`, '0 0 64 64'),
+  parent: S(`<rect x="12" y="32" width="26" height="28" rx="10" fill="#7a2c3b"/><circle cx="25" cy="20" r="11" fill="${SKIN}"/><path d="M14 18c2-9 20-9 22 0-6-4-16-4-22 0z" fill="#2a2020"/><rect x="42" y="44" width="14" height="16" rx="6" fill="#c9a24a"/><circle cx="49" cy="38" r="7" fill="${SKIN}"/>`, '0 0 64 64'),
+  alone: S(`<rect x="38" y="8" width="20" height="26" rx="2" fill="#1c2540"/><circle cx="48" cy="18" r="5" fill="#e8dcae"/><path d="M48 8v26M38 21h20" stroke="#6a5a48" stroke-width="2"/><rect x="12" y="34" width="26" height="26" rx="10" fill="#5b6b5c"/><circle cx="25" cy="22" r="11" fill="${SKIN}"/><path d="M14 20c2-10 20-10 22 0-6-5-16-5-22 0z" fill="#3a2a2a"/>`, '0 0 64 64'),
+};
