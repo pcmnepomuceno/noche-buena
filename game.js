@@ -1,4 +1,4 @@
-const $ = s => document.querySelector(s);
+const $ = (s, root = document) => root.querySelector(s);
 const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); music.screen(id); document.body.dataset.screen = id; };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
@@ -24,12 +24,41 @@ $('#cards').onclick = e => {
   $('#open').textContent = char.open;
   $('#go').disabled = false;
 };
-$('#go').onclick = startShop;
+$('#go').onclick = () => seenHow() ? startShop() : openHow(char.budget, startShop);
+
+/* ---------- how to play (shown once; timer starts only after it closes) ---------- */
+const seenHow = () => { try { return localStorage.getItem('nb-how') === '1'; } catch (e) { return false; } };
+const markHow = () => { try { localStorage.setItem('nb-how', '1'); } catch (e) {} };
+const HOW_ICON = {
+  tap: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#e0b45a" stroke-width="2"/><circle cx="12" cy="12" r="3.5" fill="#e0b45a"/></svg>',
+  up: '<svg viewBox="0 0 24 24"><path d="M12 20V6M6 12l6-6 6 6" stroke="#d9776f" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  undo: '<svg viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a5 5 0 0 1 0 9h-3" stroke="#efe6d8" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+};
+let howNext = null;
+function openHow(budget, next, fromTitle) {
+  howNext = next;
+  const food = ['pandesal', 'fruit', 'soft'].map(i => ITEM_ART[i]).join('');
+  $('#howlist').innerHTML = [
+    ['one', HOW_ICON.tap, `May <b>${ROUND} seconds</b> at <b>${peso(budget)}</b>. I-tap ang pagkain para bilhin.`],
+    ['one', HOW_ICON.up, 'Tumataas ang presyo, kaya bilisan.'],
+    ['wide', food, 'Kumpletuhin ang handa: <b>pampabusog</b>, <b>matamis</b>, <b>inumin</b>. May dagdag na bonus kung may ulam.'],
+    ['one', HOW_ICON.undo, '<b>Bawiin</b> para i-undo, <b>Tapos na</b> kung okay na.'],
+  ].map(([c, ic, t]) => `<li><span class="ic ${c}">${ic}</span><span>${t}</span></li>`).join('');
+  $('#howskip').hidden = !!fromTitle;
+  $('#howok').textContent = fromTitle ? 'Sige' : 'Simulan na!';
+  $('.two', $('#how')).style.gridTemplateColumns = fromTitle ? '1fr' : '';
+  show('how');
+}
+const closeHow = () => { markHow(); howNext(); };
+$('#howok').onclick = closeHow;
+$('#howskip').onclick = closeHow;
+$('#howbtn').onclick = () => openHow(500, () => show('title'), true);
 
 /* ---------- shop ---------- */
 function priceOf(it) { return Math.round(it.base * (1 + 0.012 * G.t) * it.spike); }
 
 function startShop() {
+  cancelAnimationFrame(raf); // an unfinished table reveal must not draw into the new round
   G = { t: 0, budget: char.budget, left: char.budget, cart: [], over: false, nextEv: rand(4, 6), nextTip: 8,
         hamDone: false, soldDone: false, state: {} };
   ITEMS.forEach(i => G.state[i.id] = { spike: 1, srp: 0, shrunk: false, out: false });

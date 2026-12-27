@@ -118,7 +118,7 @@ const music = (() => {
   api.stop = (sec = .8) => { want = null; if (cur) { fadeOut(cur, sec); cur = null; } };
   api.screen = id => {
     if (id === 'ending') return; // endings pick their own mood
-    const t = { title: 'title', pick: 'title', shop: 'shop' }[id];
+    const t = { title: 'title', pick: 'title', how: 'title', shop: 'shop' }[id];
     t ? api.play(t) : api.stop(id === 'share' ? 1.4 : .6);
   };
   api.applyMute = () => { if (bus) bus.gain.setTargetAtTime(muted ? 0 : 1, actx.currentTime, .05); };
