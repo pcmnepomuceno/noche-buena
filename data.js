@@ -27,6 +27,8 @@ const CHARS = [
     open: 'Nasa malayo ka, naka-video call. “Pa, nag-buffer ka po.” Ikaw pa rin ang bahala sa handa nila: ₱500.' },
   { id: 'bida', budget: 500, name: 'Ang Bida', blurb: 'Probinsyano sa Maynila.',
     open: 'Isang probinsyano sa gitna ng Maynila. Mag-isa, walang takot, ₱500 sa bulsa. Ito na ang huling misyon.' },
+  { id: 'ninong', budget: 500, name: 'Ninong', blurb: 'Nagtatago sa inaanak.',
+    open: 'Nagtatago ka sa likod ng halaman. Paparating ang mga inaanak, nakalahad ang kamay. ₱500 ang meron ka, hindi ₱500 bawat bata.' },
   { id: 'buwaya', budget: 50000, name: 'Buwaya', blurb: 'Sobra-sobra ang “budget”.',
     open: 'Ang dami mong “budget” ngayong taon. ₱50,000, walang tanong-tanong. Kunin mo na lahat.' },
 ];
@@ -59,6 +61,11 @@ const ENDINGS = {
     { scene: 'table', mood: 'minor', lines: ['Tapos na ang misyon: kumpleto ang handa.', 'Wala nang kalaban. Maliban sa traffic pauwi.'] },
     { scene: 'bus', mood: 'minor', lines: ['Bumaba ka ng bus sa tapat ng bahay.', 'Slow-motion ang lakad, may hangin pa sa buhok mo.', 'Walang nakakaalam na kinakabahan ka.'] },
     { scene: 'door', mood: 'major', lines: ['!Tok-tok.', 'Si Nanay, nasa pinto, may hawak na mainit na kanin.', '“Anak, kain na. Kanina pa nakasalang ’yan.”', 'Nawala ang bida. Anak na lang ang naiwan.'] },
+  ],
+  ninong: [
+    { scene: 'hide', mood: 'minor', lines: ['Nasa likod ka ng sofa. Pumipikit ka, pinipigil ang hininga.', 'Ang kalaban mo: maliliit na yabag at ang listahan ng inaanak.'] },
+    { scene: 'kid', mood: 'major', lines: ['!Nahanap ka.', 'Ang pinakamaliit mong inaanak, may hawak na plato.', '“Ninong, kain po. Tinirhan ka namin ng ham.”'] },
+    { scene: 'table', mood: 'major', lines: ['Umupo ka sa gitna ng mga bata. Ikaw pala ang pinaglilingkuran.', 'Lumabas din ang pitaka mo. Dahan-dahan.'] },
   ],
   buwaya: [
     { scene: 'bigtable', lines: ['Napakahabang mesa. Dose-dosenang upuan.', 'Kumpleto ang handa, kasi walang limitasyon.'] },
