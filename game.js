@@ -226,11 +226,13 @@ function makeCard(r) {
   c.fillText(char.name, W / 2, 575);
   c.save(); c.translate(60, 600); drawTable(c, 960, 580, G.entries, G.entries.length + 1); c.restore();
   c.fillStyle = '#e0b45a'; c.font = 'bold 44px system-ui, sans-serif';
-  c.fillText('₱500 Noche Buena', W / 2, 1240);
+  c.fillText('₱500 Noche Buena', W / 2, 1222);
   c.fillStyle = '#9a8f9e'; c.font = '28px system-ui, sans-serif';
-  c.fillText('Gawa-gawang presyo lang ito, pang-laro.', W / 2, 1288);
+  c.fillText('Gawa-gawang presyo lang ito, pang-laro.', W / 2, 1262);
+  c.font = '24px system-ui, sans-serif';
+  c.fillText('Made for the AppBuildersPH Holiday Game Jam 2026', W / 2, 1300);
   const host = /^(localhost|127\.)/.test(location.host) ? '' : location.host;
-  c.fillText(['Made by pcmnepomuceno', host].filter(Boolean).join(' · '), W / 2, 1326);
+  c.fillText(['Made by pcmnepomuceno', host].filter(Boolean).join(' · '), W / 2, 1334);
   // img src is a data URL: long-press save works in in-app browsers
   $('#cardimg').src = cv.toDataURL('image/png');
   cv.toBlob(b => { if (b) G.cardFile = new File([b], 'noche-buena.png', { type: 'image/png' }); }, 'image/png');
