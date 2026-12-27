@@ -4,6 +4,30 @@ const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 let char = null, G = null;
+
+/* ---------- sound (tiny blips, mute saved) ---------- */
+let actx, muted = false;
+try { muted = localStorage.getItem('nb-mute') === '1'; } catch (e) {}
+function beep(f, ms = 90, type = 'sine', vol = 0.05, delay = 0) {
+  if (muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + delay;
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
+    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + ms / 1000);
+  } catch (e) {}
+}
+const sfx = {
+  buy: () => beep(660, 70), event: () => { beep(330, 120, 'triangle'); beep(262, 160, 'triangle', .05, .12); },
+  broke: () => beep(160, 120, 'square', .03), end: () => { beep(523, 120); beep(659, 120, 'sine', .05, .13); beep(784, 220, 'sine', .05, .26); },
+  knock: () => [0, .2, .4].forEach(d => beep(110, 70, 'square', .06, d)),
+};
+const muteBtn = $('#mute');
+function paintMute() { muteBtn.classList.toggle('off', muted); muteBtn.setAttribute('aria-pressed', muted); }
+muteBtn.onclick = () => { muted = !muted; try { localStorage.setItem('nb-mute', muted ? '1' : '0'); } catch (e) {} paintMute(); if (!muted) beep(660, 70); };
+paintMute();
 const peso = n => '₱' + Math.round(n).toLocaleString('en-US');
 
 /* ---------- title + pick ---------- */
@@ -72,6 +96,7 @@ function say(msg, kind = 'info') {
   t.textContent = msg;
   t.className = 'ticker on' + (kind === 'tip' ? ' tip' : '');
   cur = { kind, at: now };
+  if (kind === 'event') sfx.event();
   clearTimeout(tickerTimer);
   tickerTimer = setTimeout(() => t.classList.remove('on'), kind === 'event' ? EVENT_MS : 3800);
   return true;
@@ -106,9 +131,9 @@ $('#grid').onclick = e => {
   if (s.out || p > G.budget) return;
   if (p > G.left) {
     el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
-    say(BROKE_LINE); return;
+    sfx.broke(); say(BROKE_LINE); return;
   }
-  G.left -= p;
+  G.left -= p; sfx.buy();
   G.cart.push({ id, price: p, cat: base.cat, pts: base.pts * (id === 'ham' && s.shrunk ? 0.6 : 1) });
   render();
 };
@@ -172,7 +197,7 @@ function finish() {
   if (r.sukli) lines.push(`Sukli: +${r.sukli}`);
   $('#rlist').innerHTML = lines.map(l => `<li>${l}</li>`).join('');
   $('#rtext').classList.remove('on');
-  show('result');
+  show('result'); sfx.end();
   reveal(r);
   loadItemImages().then(() => makeCard(r)); // ready before the user ever taps share
 }
@@ -239,6 +264,7 @@ function playBeat() {
   }).join('');
   $('#enext').textContent = last ? 'Tingnan ang card' : 'Tuloy';
   show('ending');
+  if (b.lines[0][0] === '!') sfx.knock();
 }
 $('#next').onclick = () => { beat = 0; playBeat(); };
 $('#enext').onclick = () => { if (++beat < ENDINGS[char.id].length) playBeat(); else show('share'); };
