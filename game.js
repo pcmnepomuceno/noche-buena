@@ -227,7 +227,21 @@ function makeCard(r) {
   cv.toBlob(b => { if (b) G.cardFile = new File([b], 'noche-buena.png', { type: 'image/png' }); }, 'image/png');
 }
 
-$('#next').onclick = () => show('share'); // step 4 inserts the ending here
+/* ---------- endings ---------- */
+let beat = 0;
+function playBeat() {
+  const b = ENDINGS[char.id][beat], last = beat === ENDINGS[char.id].length - 1;
+  $('#scene').innerHTML = SCENES[b.scene];
+  $('#scene').classList.toggle('sepia', !!b.sepia);
+  $('#etext').innerHTML = b.lines.map((l, i) => {
+    const big = l[0] === '!';
+    return `<p${big ? ' class="knock"' : ''} style="animation-delay:${i * 0.9}s">${big ? l.slice(1) : l}</p>`;
+  }).join('');
+  $('#enext').textContent = last ? 'Tingnan ang card' : 'Tuloy';
+  show('ending');
+}
+$('#next').onclick = () => { beat = 0; playBeat(); };
+$('#enext').onclick = () => { if (++beat < ENDINGS[char.id].length) playBeat(); else show('share'); };
 
 const shareText = () => G.result.special ? 'Buwaya ng Noche Buena! Ang daming handa, ang daming bakanteng upuan.'
   : `${G.result.title}! ${G.result.total} puntos sa ₱500 Noche Buena. Kaya mo ba?`;

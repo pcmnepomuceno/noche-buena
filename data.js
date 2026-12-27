@@ -27,6 +27,31 @@ const CHARS = [
     open: 'Ang dami mong “budget” ngayong taon. ₱50,000, walang tanong-tanong. Kunin mo na lahat.' },
 ];
 
+// ending beats: scene key, lines (a leading '!' makes the line big), optional sepia memory look
+const ENDINGS = {
+  night: [
+    { scene: 'table', lines: ['Madaling-araw na. Inilatag mo ang handa sa maliit na mesa.', 'Isang plato lang ang nakasalang. Okay lang.'] },
+    { scene: 'door', lines: ['!Tok-tok-tok.', 'Si kasamahan mo sa shift, may dalang pancit mula sa canteen.', '“Nakita kong may ilaw pa. Sabay na tayo?”'] },
+    { scene: 'table', lines: ['Dalawa kayong kumain habang sumisikat ang araw.', 'Pasko na. Pahinga muna.'] },
+  ],
+  parent: [
+    { scene: 'table', lines: ['Nasa mesa na ang lahat ng kaya ng ₱500.', 'Nakatingin ang bata sa spaghetti. Parang mas malaki pa sa ilaw ng parol.'] },
+    { scene: 'door', lines: ['!Tok-tok-tok.', 'Si Lola, may dalang pancit.', '“Hindi ko matiis, apo. Sama ako.”'] },
+    { scene: 'table', lines: ['Dagdag na upuan, dagdag na kwento.', 'Sapat ang handa. Sobra pa ang ingay.'] },
+  ],
+  alone: [
+    { scene: 'memory', sepia: true, lines: ['Naalala mo ang mga Noche Buena noon.', 'Mahabang mesa. Ingay ng mga tito at tita.'] },
+    { scene: 'memory', sepia: true, lines: ['Paputok sa labas. Parol sa bintana.', 'Laging may nagsasabing “Kain ka pa.”'] },
+    { scene: 'table', lines: ['Ngayon, tahimik. Isang plato, isang baso.', 'Pero nakahain pa rin.'] },
+    { scene: 'door', lines: ['!Tok-tok-tok.', 'Ang kapitbahay, may dalang bibingka.', '“Naamoy ko ang handa mo. Pwede bang makisabay?”'] },
+    { scene: 'table', lines: ['Dalawang plato na ngayong Noche Buena.', 'Sapat na. Kain na.'] },
+  ],
+  buwaya: [
+    { scene: 'bigtable', lines: ['Napakahabang mesa. Dose-dosenang upuan.', 'Kumpleto ang handa, kasi walang limitasyon.'] },
+    { scene: 'bigtable', lines: ['Pero bakante lahat ng upuan.', 'Mainit pa ang ham. Malamig ang bahay.', 'Baka sa susunod na taon, mag-imbita ka.'] },
+  ],
+};
+
 const SRP_LINES = [
   (n, a, b) => `${n}: SRP daw ₱${a}… totoong presyo ₱${b}. Sige na nga.`,
   (n, a, b) => `${n} ₱${a} sa tarpaulin, ₱${b} sa kahera. Magkaiba ’yan, te.`,
