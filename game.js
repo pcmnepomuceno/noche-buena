@@ -112,17 +112,137 @@ $('#grid').onclick = e => {
 $('#undo').onclick = () => { const c = G.cart.pop(); if (c) { G.left += c.price; render(); } };
 $('#done').onclick = () => finish();
 
+/* ---------- table (one draw fn: reveal canvas + share card) ---------- */
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const backOut = x => { const c = 1.70158, y = x - 1; return 1 + (c + 1) * y * y * y + c * y * y; };
+
+// entries: [{id, n}]; prog = how many items have popped in (float)
+function drawTable(ctx, W, H, entries, prog) {
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, '#6a2433'); g.addColorStop(1, '#4a1824');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#e0b45a'; ctx.lineWidth = Math.max(2, W / 240);
+  ctx.strokeRect(W * .02, H * .03, W * .96, H * .94);
+  const n = entries.length;
+  if (!n) {
+    ctx.fillStyle = '#efe6d8'; ctx.textAlign = 'center'; ctx.font = `${H / 10}px system-ui, sans-serif`;
+    ctx.fillText('Walang handa… pero may kwento.', W / 2, H / 2); return;
+  }
+  const cols = n <= 3 ? n : n <= 6 ? 3 : 4, rows = Math.ceil(n / cols);
+  const cw = W * .9 / cols, ch = H * .86 / rows, size = Math.min(cw, ch) * .74;
+  entries.forEach((e, i) => {
+    const s = backOut(clamp(prog - i, 0, 1)); if (s <= 0) return;
+    const r = Math.floor(i / cols), inRow = Math.min(cols, n - r * cols);
+    const cx = W / 2 + (i % cols - (inRow - 1) / 2) * cw, cy = H / 2 + (r - (rows - 1) / 2) * ch;
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(s, s);
+    ctx.fillStyle = '#efe6d8'; ctx.beginPath();
+    ctx.ellipse(0, size * .3, size * .62, size * .2, 0, 0, 7); ctx.fill();
+    ctx.drawImage(itemImg(e.id), -size / 2, -size / 2, size, size);
+    if (e.n > 1) {
+      ctx.fillStyle = '#e0b45a'; ctx.beginPath(); ctx.arc(size * .42, -size * .38, size * .17, 0, 7); ctx.fill();
+      ctx.fillStyle = '#2a1a10'; ctx.textAlign = 'center'; ctx.font = `bold ${size * .2}px system-ui, sans-serif`;
+      ctx.fillText('×' + e.n, size * .42, -size * .31);
+    }
+    ctx.restore();
+  });
+}
+
+const tableEntries = cart => {
+  const m = {};
+  cart.forEach(c => (m[c.id] = m[c.id] || { id: c.id, n: 0 }).n++);
+  return Object.values(m);
+};
+
 /* ---------- result ---------- */
+let raf;
 function finish() {
   if (G.over) return;
   G.over = true; clearInterval(G.iv);
   const r = G.result = scoreTable(G.cart, G.left);
+  G.entries = tableEntries(G.cart);
   $('#rtitle').textContent = r.title;
-  $('#rscore').textContent = `${r.total} puntos · sukli ₱${G.left}`;
   const lines = [`Handa: +${r.items}`];
   if (r.bonus) lines.push(`Balanseng lamesa: +${r.bonus}`);
   if (r.sukli) lines.push(`Sukli: +${r.sukli}`);
   $('#rlist').innerHTML = lines.map(l => `<li>${l}</li>`).join('');
+  $('#rtext').classList.remove('on');
   show('result');
+  reveal(r);
+  loadItemImages().then(() => makeCard(r)); // ready before the user ever taps share
 }
+
+function reveal(r) {
+  const cv = $('#table'), ctx = cv.getContext('2d'), n = G.entries.length;
+  const quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const pop = quick ? 1 : 350, popEnd = n * pop + 300, t0 = performance.now();
+  cancelAnimationFrame(raf);
+  const label = k => `${Math.round(r.total * k)} puntos · sukli ₱${G.left}`;
+  (function frame(now) {
+    const el = now - t0;
+    drawTable(ctx, cv.width, cv.height, G.entries, quick ? n : el / pop);
+    const k = quick ? 1 : clamp((el - popEnd) / 800, 0, 1);
+    $('#rscore').textContent = label(k);
+    if (el >= popEnd) $('#rtext').classList.add('on');
+    if (k < 1) raf = requestAnimationFrame(frame);
+  })(t0);
+}
+
+/* ---------- share card ---------- */
+function makeCard(r) {
+  G.cardFile = null;
+  const W = 1080, H = 1350, cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  c.fillStyle = '#14121f'; c.fillRect(0, 0, W, H);
+  for (let x = 20, i = 0; x < W; x += 54, i++) {
+    c.fillStyle = i % 2 ? '#d9776f' : '#e0b45a'; c.beginPath(); c.arc(x, 24, 9, 0, 7); c.fill();
+  }
+  c.drawImage(artImg('parol'), W / 2 - 100, 56, 200, 200);
+  c.textAlign = 'center';
+  let fs = 88; c.font = `bold ${fs}px system-ui, sans-serif`;
+  while (c.measureText(r.title).width > 960) c.font = `bold ${fs -= 4}px system-ui, sans-serif`;
+  c.fillStyle = '#e0b45a'; c.fillText(r.title, W / 2, 350);
+  c.fillStyle = '#efe6d8'; c.font = '46px system-ui, sans-serif';
+  c.fillText(`${r.total} puntos · sukli ₱${G.left}`, W / 2, 420);
+  c.drawImage(artImg('c_' + char.id), W / 2 - 50, 440, 100, 100);
+  c.fillStyle = '#9a8f9e'; c.font = '30px system-ui, sans-serif';
+  c.fillText(char.name, W / 2, 575);
+  c.save(); c.translate(60, 600); drawTable(c, 960, 580, G.entries, G.entries.length + 1); c.restore();
+  c.fillStyle = '#e0b45a'; c.font = 'bold 44px system-ui, sans-serif';
+  c.fillText('₱500 Noche Buena', W / 2, 1240);
+  c.fillStyle = '#9a8f9e'; c.font = '28px system-ui, sans-serif';
+  c.fillText('Gawa-gawang presyo lang ito, pang-laro.', W / 2, 1288);
+  if (!/^(localhost|127\.|file)/.test(location.host) && location.host) c.fillText(location.host, W / 2, 1326);
+  // img src is a data URL: long-press save works in in-app browsers
+  $('#cardimg').src = cv.toDataURL('image/png');
+  cv.toBlob(b => { if (b) G.cardFile = new File([b], 'noche-buena.png', { type: 'image/png' }); }, 'image/png');
+}
+
+$('#next').onclick = () => show('share'); // step 4 inserts the ending here
+
+const shareText = () => `${G.result.title}! ${G.result.total} puntos sa ₱500 Noche Buena. Kaya mo ba?`;
+const link = () => location.href.split('#')[0];
+function note(m) { $('#msg').textContent = m; }
+
+// no await before navigator.share: it must run inside the tap
+$('#sharebtn').onclick = () => {
+  const f = G.cardFile, data = { text: shareText(), url: link() };
+  if (f && navigator.canShare && navigator.canShare({ files: [f] })) data.files = [f];
+  if (!navigator.share) return copyLink();
+  navigator.share(data).catch(e => { if (e.name !== 'AbortError') copyLink(); });
+};
+$('#copy').onclick = () => copyLink();
+function copyLink() {
+  const t = link();
+  const ok = () => note('Na-copy na ang link!');
+  const old = () => {
+    const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = 0;
+    document.body.appendChild(a); a.select();
+    let done = false; try { done = document.execCommand('copy'); } catch (e) {}
+    a.remove(); done ? ok() : note('Hindi ma-copy. Link: ' + t);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, old); else old();
+}
+
 $('#again').onclick = () => show('pick');
+loadItemImages();

@@ -16,20 +16,20 @@ const ITEM_ART = {
 };
 
 const imgCache = {};
-// rasterise an item's svg once; canvas code calls itemImg(id) after loadItemImages()
-function itemImg(id) {
-  if (!imgCache[id]) {
+// rasterise any svg once; canvas code reads these after loadItemImages()
+function artImg(key, svg, px = 192) {
+  if (!imgCache[key]) {
     const im = new Image();
-    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(ITEM_ART[id].replace('<svg ', '<svg width="96" height="96" '));
-    imgCache[id] = im;
+    im.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg.replace('<svg ', `<svg width="${px}" height="${px}" `));
+    imgCache[key] = im;
   }
-  return imgCache[id];
+  return imgCache[key];
 }
+const itemImg = id => artImg(id, ITEM_ART[id]);
 function loadItemImages() {
-  return Promise.all(Object.keys(ITEM_ART).map(id => {
-    const im = itemImg(id);
-    return im.decode ? im.decode().catch(() => {}) : Promise.resolve();
-  }));
+  const all = [...Object.keys(ITEM_ART).map(itemImg), artImg('parol', parolSVG()),
+    ...Object.keys(CHAR_ART).map(k => artImg('c_' + k, CHAR_ART[k]))];
+  return Promise.all(all.map(im => (im.decode ? im.decode().catch(() => {}) : Promise.resolve())));
 }
 
 function starPts(cx, cy, R, r, n) {

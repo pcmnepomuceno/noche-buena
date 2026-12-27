@@ -53,12 +53,28 @@
   <section id="result" class="screen">
     <div class="center">
       <p class="sub">Ang lamesa mo</p>
-      <h2 id="rtitle" class="big"></h2>
-      <p id="rscore" class="score"></p>
-      <ul id="rlist" class="list"></ul>
+      <canvas id="table" width="720" height="480"></canvas>
+      <div id="rtext" class="rtext">
+        <h2 id="rtitle" class="big"></h2>
+        <p id="rscore" class="score"></p>
+        <ul id="rlist" class="list"></ul>
+      </div>
     </div>
     <div class="bar">
-      <button class="btn" id="again">Ulit</button>
+      <button class="btn" id="next">Susunod</button>
+    </div>
+  </section>
+
+  <section id="share" class="screen">
+    <div class="shareimg"><img id="cardimg" alt="Share card ng lamesa mo"></div>
+    <p class="fine">Pindutin nang matagal ang larawan para i-save.</p>
+    <p id="msg" class="msg" aria-live="polite"></p>
+    <div class="bar">
+      <div class="two">
+        <button class="btn ghost" id="copy">I-copy ang link</button>
+        <button class="btn" id="sharebtn">I-share</button>
+      </div>
+      <button class="btn ghost again" id="again">Ulit</button>
     </div>
   </section>
 
