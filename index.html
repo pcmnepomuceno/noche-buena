@@ -6,6 +6,18 @@
 <meta name="theme-color" content="#14121f">
 <title>₱500 Noche Buena</title>
 <meta name="description" content="Kaya ba ng ₱500 ang Noche Buena? Laro na may gawa-gawang presyo.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="₱500 Noche Buena">
+<meta property="og:title" content="₱500 Noche Buena">
+<meta property="og:description" content="Kaya ba ng limang daan ang Noche Buena? Mamili sa loob ng 45 segundo. Gawa-gawang presyo, pang-laro.">
+<meta property="og:url" content="https://noche-buena-five.vercel.app/">
+<meta property="og:image" content="https://noche-buena-five.vercel.app/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Parol at handang Noche Buena sa ibabaw ng mesa">
+<meta property="og:locale" content="fil_PH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://noche-buena-five.vercel.app/og.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 10 10%27%3E%3Cpolygon points=%275,0 6.3,3.7 10,5 6.3,6.3 5,10 3.7,6.3 0,5 3.7,3.7%27 fill=%27%23e0b45a%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -19,6 +31,7 @@
       <div id="parol" class="parol"></div>
       <h1>₱500<br>Noche Buena</h1>
       <p class="sub">Kaya ba ng limang daan?</p>
+      <p id="beat" class="beat" hidden></p>
     </div>
     <div class="bar">
       <p class="fine">Gawa-gawang presyo lang ito, pang-laro.</p>
@@ -78,7 +91,7 @@
     <p id="msg" class="msg" aria-live="polite"></p>
     <div class="bar">
       <div class="two">
-        <button class="btn ghost" id="copy">I-copy ang link</button>
+        <button class="btn ghost" id="copy">I-copy ang score</button>
         <button class="btn" id="sharebtn">I-share</button>
       </div>
       <button class="btn ghost again" id="again">Ulit</button>

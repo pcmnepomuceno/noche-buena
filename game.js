@@ -267,31 +267,51 @@ function playBeat() {
   if (b.lines[0][0] === '!') sfx.knock();
 }
 $('#next').onclick = () => { beat = 0; playBeat(); };
-$('#enext').onclick = () => { if (++beat < ENDINGS[char.id].length) playBeat(); else show('share'); };
+$('#enext').onclick = () => { if (++beat < ENDINGS[char.id].length) playBeat(); else toShare(); };
 
-const shareText = () => G.result.special ? 'Buwaya ng Noche Buena! Ang daming handa, ang daming bakanteng upuan.'
-  : `${G.result.title}! ${G.result.total} puntos sa ₱500 Noche Buena. Kaya mo ba?`;
-const link = () => location.href.split('#')[0];
+const link = () => {
+  const base = location.origin + location.pathname;
+  return G.result.special ? base : `${base}?score=${G.result.total}`;
+};
+const shareText = () => G.result.special
+  ? `Buwaya ng Noche Buena ako. Ang daming handa, ang daming bakanteng upuan. ${link()}`
+  : `Naka-${G.result.total} ako (${G.result.title}) sa ₱500 Noche Buena. Kaya mo bang talunin? ${link()}`;
+const SAVE_HINT = 'I-long-press ang card para ma-save, tapos i-send.';
 function note(m) { $('#msg').textContent = m; }
+
+function toShare() {
+  $('#copy').textContent = G.result.special ? 'I-copy ang mensahe' : 'I-copy ang score';
+  note('');
+  show('share');
+}
 
 // no await before navigator.share: it must run inside the tap
 $('#sharebtn').onclick = () => {
-  const f = G.cardFile, data = { text: shareText(), url: link() };
-  if (f && navigator.canShare && navigator.canShare({ files: [f] })) data.files = [f];
-  if (!navigator.share) return copyLink();
-  navigator.share(data).catch(e => { if (e.name !== 'AbortError') copyLink(); });
+  const f = G.cardFile, text = shareText();
+  if (!navigator.share) return copyText(text, true);
+  const withFile = f && navigator.canShare && navigator.canShare({ files: [f] });
+  if (!withFile) note(SAVE_HINT);
+  // link lives inside text (not a separate url) so Messenger can't drop it
+  navigator.share(withFile ? { text, files: [f] } : { text })
+    .catch(e => { if (e.name !== 'AbortError') copyText(text, true); });
 };
-$('#copy').onclick = () => copyLink();
-function copyLink() {
-  const t = link();
-  const ok = () => note('Na-copy na ang link!');
+$('#copy').onclick = () => copyText(shareText(), false);
+function copyText(t, hint) {
+  const ok = () => note('Na-copy na!' + (hint ? ' ' + SAVE_HINT : ''));
   const old = () => {
     const a = document.createElement('textarea'); a.value = t; a.style.position = 'fixed'; a.style.opacity = 0;
     document.body.appendChild(a); a.select();
     let done = false; try { done = document.execCommand('copy'); } catch (e) {}
-    a.remove(); done ? ok() : note('Hindi ma-copy. Link: ' + t);
+    a.remove(); done ? ok() : note('Hindi ma-copy: ' + t);
   };
   if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(t).then(ok, old); else old();
+}
+
+// ?score=NN from a friend's link: plain number only
+const sc = new URLSearchParams(location.search).get('score');
+if (/^\d{1,3}$/.test(sc || '') && +sc >= 1 && +sc <= 250) {
+  $('#beat').textContent = `Talunin mo ang ${+sc}!`;
+  $('#beat').hidden = false;
 }
 
 $('#again').onclick = () => show('pick');
