@@ -246,7 +246,8 @@ function makeCard(r) {
   c.fillText('₱500 Noche Buena', W / 2, 1240);
   c.fillStyle = '#9a8f9e'; c.font = '28px system-ui, sans-serif';
   c.fillText('Gawa-gawang presyo lang ito, pang-laro.', W / 2, 1288);
-  if (!/^(localhost|127\.|file)/.test(location.host) && location.host) c.fillText(location.host, W / 2, 1326);
+  const host = /^(localhost|127\.)/.test(location.host) ? '' : location.host;
+  c.fillText(['Made by pcmnepomuceno', host].filter(Boolean).join(' · '), W / 2, 1326);
   // img src is a data URL: long-press save works in in-app browsers
   $('#cardimg').src = cv.toDataURL('image/png');
   cv.toBlob(b => { if (b) G.cardFile = new File([b], 'noche-buena.png', { type: 'image/png' }); }, 'image/png');

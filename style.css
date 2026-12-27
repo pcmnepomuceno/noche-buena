@@ -24,6 +24,8 @@ h2 { font-size: 18px; margin: 4px 0 2px; }
 .big { font-size: 26px; color: var(--gold); margin: 4px 0; }
 .sub { color: var(--muted); margin: 0; }
 .score { font-size: 15px; margin: 2px 0 10px; }
+.sig { display: block; text-align: center; margin-top: 8px; font-size: 11px; color: var(--muted); text-decoration: none; }
+.sig:hover { color: var(--gold); }
 .beat { color: var(--gold); font-weight: 700; font-size: 18px; margin: 10px 0 0; }
 .fine { font-size: 11px; color: var(--muted); margin: 0 0 6px; text-align: center; }
 .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; min-height: 0; }
