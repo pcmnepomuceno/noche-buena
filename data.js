@@ -25,6 +25,8 @@ const CHARS = [
     open: 'Tahimik ang bahay ngayong taon. Pero Noche Buena pa rin, kaya mamimili ka pa rin.' },
   { id: 'ofw', budget: 500, name: 'OFW', blurb: 'Naka-video call lang.',
     open: 'Nasa malayo ka, naka-video call. “Pa, nag-buffer ka po.” Ikaw pa rin ang bahala sa handa nila: ₱500.' },
+  { id: 'bida', budget: 500, name: 'Ang Bida', blurb: 'Probinsyano sa Maynila.',
+    open: 'Isang probinsyano sa gitna ng Maynila. Mag-isa, walang takot, ₱500 sa bulsa. Ito na ang huling misyon.' },
   { id: 'buwaya', budget: 50000, name: 'Buwaya', blurb: 'Sobra-sobra ang “budget”.',
     open: 'Ang dami mong “budget” ngayong taon. ₱50,000, walang tanong-tanong. Kunin mo na lahat.' },
 ];
@@ -52,6 +54,11 @@ const ENDINGS = {
     { scene: 'table', mood: 'minor', lines: ['Ikaw ang namili ng handa, mula sa malayo.', 'Nag-lag ang video call. Frozen ang mukha mo sa screen nila, nakanganga pa.'] },
     { scene: 'call', mood: 'major', lines: ['!Biglang bumalik ang signal.', 'Kumakaway ang buong pamilya. Si bunso, halos nakadikit na sa camera.', '“Pa, may tinira kaming plato para sa iyo!”'] },
     { scene: 'call', mood: 'major', lines: ['Nakatakip ang isang plato sa mesa nila, para sa iyo.', 'Magkaiba ang oras, pero sabay kayong kumain.'] },
+  ],
+  bida: [
+    { scene: 'table', mood: 'minor', lines: ['Tapos na ang misyon: kumpleto ang handa.', 'Wala nang kalaban. Maliban sa traffic pauwi.'] },
+    { scene: 'bus', mood: 'minor', lines: ['Bumaba ka ng bus sa tapat ng bahay.', 'Slow-motion ang lakad, may hangin pa sa buhok mo.', 'Walang nakakaalam na kinakabahan ka.'] },
+    { scene: 'door', mood: 'major', lines: ['!Tok-tok.', 'Si Nanay, nasa pinto, may hawak na mainit na kanin.', '“Anak, kain na. Kanina pa nakasalang ’yan.”', 'Nawala ang bida. Anak na lang ang naiwan.'] },
   ],
   buwaya: [
     { scene: 'bigtable', lines: ['Napakahabang mesa. Dose-dosenang upuan.', 'Kumpleto ang handa, kasi walang limitasyon.'] },
