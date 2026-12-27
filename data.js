@@ -29,6 +29,8 @@ const CHARS = [
     open: 'Isang probinsyano sa gitna ng Maynila. Mag-isa, walang takot, ₱500 sa bulsa. Ito na ang huling misyon.' },
   { id: 'ninong', budget: 500, name: 'Ninong', blurb: 'Nagtatago sa inaanak.',
     open: 'Nagtatago ka sa likod ng halaman. Paparating ang mga inaanak, nakalahad ang kamay. ₱500 ang meron ka, hindi ₱500 bawat bata.' },
+  { id: 'marites', budget: 500, name: 'Marites', blurb: 'Alam ang handa ng lahat.',
+    open: 'Kilala mo ang handa ng bawat kapitbahay: sino ang may ham, sino ang puro pandesal. Ngayon, handa mo naman ang pag-uusapan.' },
   { id: 'buwaya', budget: 50000, name: 'Buwaya', blurb: 'Sobra-sobra ang “budget”.',
     open: 'Ang dami mong “budget” ngayong taon. ₱50,000, walang tanong-tanong. Kunin mo na lahat.' },
 ];
@@ -63,9 +65,14 @@ const ENDINGS = {
     { scene: 'door', mood: 'major', lines: ['!Tok-tok.', 'Si Nanay, nasa pinto, may hawak na mainit na kanin.', '“Anak, kain na. Kanina pa nakasalang ’yan.”', 'Nawala ang bida. Anak na lang ang naiwan.'] },
   ],
   ninong: [
-    { scene: 'hide', mood: 'minor', lines: ['Nasa likod ka ng sofa. Pumipikit ka, pinipigil ang hininga.', 'Ang kalaban mo: maliliit na yabag at ang listahan ng inaanak.'] },
+    { scene: 'hide', mood: 'minor', lines: ['Nasa likod ka ng sofa. Nanlalaki ang mata mo, pinipigil ang hininga.', 'Ang kalaban mo: maliliit na yabag at ang listahan ng inaanak.'] },
     { scene: 'kid', mood: 'major', lines: ['!Nahanap ka.', 'Ang pinakamaliit mong inaanak, may hawak na plato.', '“Ninong, kain po. Tinirhan ka namin ng ham.”'] },
     { scene: 'table', mood: 'major', lines: ['Umupo ka sa gitna ng mga bata. Ikaw pala ang pinaglilingkuran.', 'Lumabas din ang pitaka mo. Dahan-dahan.'] },
+  ],
+  marites: [
+    { scene: 'table', mood: 'minor', lines: ['Handa na ang mesa mo. Handa ka na rin sa mga komento ng kapitbahay.', 'Bukas ang bintana. Para sa hangin, syempre.'] },
+    { scene: 'street', mood: 'major', lines: ['!Tok-tok-tok. Tok-tok-tok. Tok-tok-tok.', 'Isa-isang dumating ang buong kalye, may dalang ulam.', '“Narinig namin ang handa mo!” sabay-sabay nilang sabi.'] },
+    { scene: 'street', mood: 'major', lines: ['Bawat plato, may kasamang chismis.', 'Sa unang pagkakataon, kumpleto ang balita at kumpleto ang handa.'] },
   ],
   buwaya: [
     { scene: 'bigtable', lines: ['Napakahabang mesa. Dose-dosenang upuan.', 'Kumpleto ang handa, kasi walang limitasyon.'] },
