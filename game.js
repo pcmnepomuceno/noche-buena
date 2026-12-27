@@ -1,5 +1,5 @@
 const $ = s => document.querySelector(s);
-const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); music.screen(id); };
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); music.screen(id); document.body.dataset.screen = id; };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
@@ -252,7 +252,7 @@ function playBeat() {
   show('ending');
   if (b.lines[0][0] === '!') sfx.knock();
   const door = ENDINGS[char.id].findIndex(x => x.scene === 'door');
-  music.play(char.id === 'buwaya' ? 'hollow' : beat >= door ? 'major' : 'minor');
+  music.play(char.id === 'buwaya' ? 'hollow' : b.mood || (beat >= door ? 'major' : 'minor'));
 }
 $('#next').onclick = () => { beat = 0; playBeat(); };
 $('#enext').onclick = () => { if (++beat < ENDINGS[char.id].length) playBeat(); else toShare(); };

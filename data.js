@@ -23,6 +23,8 @@ const CHARS = [
     open: 'Gising pa ang bata at hinihintay ang handa. ₱500 lang ang laman ng bulsa. Kaya ’yan.' },
   { id: 'alone', budget: 500, name: 'Mag-isa ngayong taon', blurb: 'Tahimik ang bahay.',
     open: 'Tahimik ang bahay ngayong taon. Pero Noche Buena pa rin, kaya mamimili ka pa rin.' },
+  { id: 'ofw', budget: 500, name: 'OFW', blurb: 'Naka-video call lang.',
+    open: 'Nasa malayo ka, naka-video call. “Pa, nag-buffer ka po.” Ikaw pa rin ang bahala sa handa nila: ₱500.' },
   { id: 'buwaya', budget: 50000, name: 'Buwaya', blurb: 'Sobra-sobra ang “budget”.',
     open: 'Ang dami mong “budget” ngayong taon. ₱50,000, walang tanong-tanong. Kunin mo na lahat.' },
 ];
@@ -45,6 +47,11 @@ const ENDINGS = {
     { scene: 'table', lines: ['Ngayon, tahimik. Isang plato, isang baso.', 'Pero nakahain pa rin.'] },
     { scene: 'door', lines: ['!Tok-tok-tok.', 'Ang kapitbahay, may dalang bibingka.', '“Naamoy ko ang handa mo. Pwede bang makisabay?”'] },
     { scene: 'table', lines: ['Dalawang plato na ngayong Noche Buena.', 'Sapat na. Kain na.'] },
+  ],
+  ofw: [
+    { scene: 'table', mood: 'minor', lines: ['Ikaw ang namili ng handa, mula sa malayo.', 'Nag-lag ang video call. Frozen ang mukha mo sa screen nila, nakanganga pa.'] },
+    { scene: 'call', mood: 'major', lines: ['!Biglang bumalik ang signal.', 'Kumakaway ang buong pamilya. Si bunso, halos nakadikit na sa camera.', '“Pa, may tinira kaming plato para sa iyo!”'] },
+    { scene: 'call', mood: 'major', lines: ['Nakatakip ang isang plato sa mesa nila, para sa iyo.', 'Magkaiba ang oras, pero sabay kayong kumain.'] },
   ],
   buwaya: [
     { scene: 'bigtable', lines: ['Napakahabang mesa. Dose-dosenang upuan.', 'Kumpleto ang handa, kasi walang limitasyon.'] },
