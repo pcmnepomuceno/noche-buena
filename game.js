@@ -1,32 +1,13 @@
 const $ = s => document.querySelector(s);
-const show = id => document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); music.screen(id); };
 const rand = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
 let char = null, G = null;
 
-/* ---------- sound (tiny blips, mute saved) ---------- */
-let actx, muted = false;
-try { muted = localStorage.getItem('nb-mute') === '1'; } catch (e) {}
-function beep(f, ms = 90, type = 'sine', vol = 0.05, delay = 0) {
-  if (muted) return;
-  try {
-    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-    if (actx.state === 'suspended') actx.resume();
-    const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime + delay;
-    o.type = type; o.frequency.value = f;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + ms / 1000);
-    o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + ms / 1000);
-  } catch (e) {}
-}
-const sfx = {
-  buy: () => beep(660, 70), event: () => { beep(330, 120, 'triangle'); beep(262, 160, 'triangle', .05, .12); },
-  broke: () => beep(160, 120, 'square', .03), end: () => { beep(523, 120); beep(659, 120, 'sine', .05, .13); beep(784, 220, 'sine', .05, .26); },
-  knock: () => [0, .2, .4].forEach(d => beep(110, 70, 'square', .06, d)),
-};
 const muteBtn = $('#mute');
 function paintMute() { muteBtn.classList.toggle('off', muted); muteBtn.setAttribute('aria-pressed', muted); }
-muteBtn.onclick = () => { muted = !muted; try { localStorage.setItem('nb-mute', muted ? '1' : '0'); } catch (e) {} paintMute(); if (!muted) beep(660, 70); };
+muteBtn.onclick = () => { setMuted(!muted); paintMute(); };
 paintMute();
 const peso = n => '₱' + Math.round(n).toLocaleString('en-US');
 
@@ -59,6 +40,7 @@ function startShop() {
   show('shop');
   clearInterval(G.iv);
   G.iv = setInterval(tick, 100);
+  music.speed = 1;
 }
 
 function it(id) { const base = ITEMS.find(i => i.id === id); return { ...base, ...G.state[id] }; }
@@ -119,6 +101,7 @@ function event() {
 
 function tick() {
   G.t += 0.1;
+  music.speed = G.t >= ROUND - 10 ? 1.4 : 1;
   if (G.t >= G.nextEv) { event(); G.nextEv = G.t + rand(5, 7); }
   if (G.t >= G.nextTip) { G.nextTip = G.t + (say(pick(TIPS), 'tip') ? rand(11, 14) : 1.5); }
   render();
@@ -266,6 +249,8 @@ function playBeat() {
   $('#enext').textContent = last ? 'Tingnan ang card' : 'Tuloy';
   show('ending');
   if (b.lines[0][0] === '!') sfx.knock();
+  const door = ENDINGS[char.id].findIndex(x => x.scene === 'door');
+  music.play(char.id === 'buwaya' ? 'hollow' : beat >= door ? 'major' : 'minor');
 }
 $('#next').onclick = () => { beat = 0; playBeat(); };
 $('#enext').onclick = () => { if (++beat < ENDINGS[char.id].length) playBeat(); else toShare(); };
@@ -317,3 +302,4 @@ if (/^\d{1,3}$/.test(sc || '') && +sc >= 1 && +sc <= 250) {
 
 $('#again').onclick = () => show('pick');
 loadItemImages();
+music.screen('title'); // starts on the first tap (browsers block audio before that)
